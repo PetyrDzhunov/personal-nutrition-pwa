@@ -145,6 +145,14 @@ jobs:
       - name: Run Playwright E2E tests
         run: pnpm test:e2e
 
+      - name: Build production bundle for offline PWA test
+        run: pnpm build
+
+      - name: Run production PWA and offline E2E tests
+        env:
+          PWA_PREVIEW: '1'
+        run: pnpm exec playwright test tests/e2e/pwa.spec.ts tests/e2e/app.spec.ts
+
       - name: Upload Playwright report and screenshots
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
