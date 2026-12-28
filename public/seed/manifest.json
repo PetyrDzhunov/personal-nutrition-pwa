@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "version": "2026.12.29-1",
+  "generated_at": "2026-12-29T00:00:00Z",
+  "foods_file": "foods.json",
+  "foods_bytes": 10197426,
+  "foods_sha256": "c74b6e0a72e3b40cc21c9e4d3764b68c8ac6afe21eb98d2976b09b80a38752d2",
+  "total_foods": 21611,
+  "counts_by_source": {
+    "usda": 13601,
+    "off": 8010
+  },
+  "counts_by_dataset": {
+    "usda_foundation": 377,
+    "usda_sr_legacy": 7793,
+    "usda_survey_fndds": 5431,
+    "off_bg": 8010
+  },
+  "sources": [
+    {
+      "key": "usda_foundation",
+      "name": "USDA FoodData Central - Foundation Foods (CSV)",
+      "dataset": "Foundation Foods",
+      "version": "2025-12-18",
+      "source_updated_at": "2025-12-18",
+      "license": "CC0 1.0",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2025-12-18.zip",
+      "bytes": 3559820,
+      "sha256": "3850de85effd6d9aa471f48aab2a76c20f9bc5feb3f2f52c8ce693f9cf75d52b",
+      "dataset_page": "https://fdc.nal.usda.gov/download-datasets/"
+    },
+    {
+      "key": "usda_sr_legacy",
+      "name": "USDA FoodData Central - SR Legacy (CSV)",
+      "dataset": "SR Legacy",
+      "version": "2018-04",
+      "source_updated_at": "2018-04-01",
+      "license": "CC0 1.0",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+      "bytes": 6074592,
+      "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+      "dataset_page": "https://fdc.nal.usda.gov/download-datasets/"
+    },
+    {
+      "key": "usda_survey_fndds",
+      "name": "USDA FoodData Central - Survey Foods / FNDDS (CSV)",
+      "dataset": "Survey (FNDDS)",
+      "version": "2024-10-31",
+      "source_updated_at": "2024-10-31",
+      "license": "CC0 1.0",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_csv_2024-10-31.zip",
+      "bytes": 3325692,
+      "sha256": "5ccc25ec2777a8982fbb61378a42f415316173eb11e48c9a8ba4cb19f5a4f29c",
+      "dataset_page": "https://fdc.nal.usda.gov/download-datasets/"
+    },
+    {
+      "key": "off_bg",
+      "name": "Open Food Facts - Bulgaria (kaltrak-db SQLite pack)",
+      "dataset": "Open Food Facts Bulgaria (kaltrak-db pack)",
+      "version": "v26.12.03",
+      "source_updated_at": "2026-12-03",
+      "license": "ODbL 1.0 / DbCL 1.0",
+      "url": "https://github.com/mihai-stancu/kaltrak-db/releases/download/v26.12.03/bg.sqlite.zip",
+      "bytes": 2903466,
+      "sha256": "41d986b214f2a6cdeedacfc201e129f0c9246d6ad54fab0658e8456254821f1b",
+      "release_url": "https://github.com/mihai-stancu/kaltrak-db/releases/tag/v26.12.03",
+      "repo_url": "https://github.com/mihai-stancu/kaltrak-db",
+      "upstream_url": "https://world.openfoodfacts.org",
+      "sqlite_sha256": "a4a05ccb0152f100b0142164c718e951b99767dc4f01f0a10225a110c0c2a996",
+      "sqlite_bytes": 5537792
+    }
+  ],
+  "licenses": {
+    "usda": "CC0 1.0 Universal (Public Domain Dedication)",
+    "off": "Open Database License (ODbL) 1.0; individual contents under the Database Contents License (DbCL) 1.0"
+  },
+  "attribution": {
+    "usda": "Contains data from USDA FoodData Central (https://fdc.nal.usda.gov/), public domain under CC0 1.0.",
+    "off": "Contains data from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (ODbL) 1.0. Individual contents under the Database Contents License (DbCL) 1.0.",
+    "off_pack": "Bulgaria country pack from kaltrak-db v26.12.03 (https://github.com/mihai-stancu/kaltrak-db), built 2026-12-03.",
+    "bulgarian_aliases": "Bulgarian search aliases for USDA descriptions are a hand-maintained dictionary in tools/data/bg_food_terms.json."
+  },
+  "verification": {
+    "usda": "USDA publishes no official checksums on its download page. Bytes and sha256 of each archive are pinned in tools/data/sources.lock.json; fetch_sources.py verifies size + sha256 and tests every zip entry CRC (zipfile.testzip).",
+    "off": "kaltrak-db publishes sha256 digests in its release manifest. fetch_sources.py enforces the pinned zip sha256 and the inner bg.sqlite sha256/bytes."
+  },
+  "build_stats": {
+    "datasets": {
+      "usda_foundation": {
+        "rows_in_food_csv": 436,
+        "included": 377,
+        "skipped_without_energy": 59,
+        "negative_values_ignored": 10,
+        "duplicate_nutrient_rows": 0,
+        "with_bg_aliases": 337
+      },
+      "usda_sr_legacy": {
+        "rows_in_food_csv": 7793,
+        "included": 7793,
+        "skipped_without_energy": 0,
+        "negative_values_ignored": 0,
+        "duplicate_nutrient_rows": 0,
+        "with_bg_aliases": 6682
+      },
+      "usda_survey_fndds": {
+        "rows_in_food_csv": 5432,
+        "included": 5431,
+        "skipped_without_energy": 1,
+        "negative_values_ignored": 0,
+        "duplicate_nutrient_rows": 0,
+        "with_bg_aliases": 4346
+      },
+      "off_bg": {
+        "rows_in_pack": 8010,
+        "included": 8010,
+        "skipped_invalid": 0,
+        "with_english_alias": 921,
+        "with_cyrillic_name": 4977
+      }
+    }
+  }
+}
