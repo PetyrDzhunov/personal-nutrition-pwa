@@ -176,7 +176,7 @@ test("търсене: USDA на български, OFF български пр�
   ).toBeVisible();
 
   // USDA чрез български псевдоним „ябълка“.
-  const search = page.getByLabel("Търсене", { exact: true });
+  const search = page.getByRole("searchbox", { name: "Търсене", exact: true });
   await search.fill("ябълка");
   const appleCard = page.getByRole("article").filter({ hasText: "Apples" }).first();
   await expect(appleCard).toBeVisible();

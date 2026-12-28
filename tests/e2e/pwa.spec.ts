@@ -67,7 +67,7 @@ test("зарежда се офлайн след първоначално зар�
 
     // Търсенето в локалния seed каталог работи офлайн.
     await page.getByRole("link", { name: "Храни", exact: true }).click();
-    await page.getByLabel("Търсене", { exact: true }).fill("ябълка");
+    await page.getByRole("searchbox", { name: "Търсене", exact: true }).fill("ябълка");
     await expect(page.getByRole("article").filter({ hasText: "Apples" }).first()).toBeVisible();
   } finally {
     await context.setOffline(false);
