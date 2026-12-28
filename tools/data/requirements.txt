@@ -1,0 +1,4 @@
+# The food seed ETL uses only the Python standard library (urllib, zipfile,
+# sqlite3, csv, json, hashlib). No third-party Python packages are required.
+# The Node verification script uses the project's existing zod dependency
+# (pnpm-lock.yaml) and Node's built-in node:sqlite module.

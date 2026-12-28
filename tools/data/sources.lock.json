@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "seed_version": "2026.12.29-1",
+  "generated_at": "2026-12-29T00:00:00Z",
+  "notes": "Pinned inputs for the food seed ETL. Change seed_version (and generated_at) when inputs change. USDA does not publish checksums on its download page; the sha256 values below were computed from the downloaded official archives and are verified on every fetch (TOFU). kaltrak-db publishes sha256 digests in its release manifest; the bg pack digest matches 41d986b214f2a6cdeedacfc201e129f0c9246d6ad54fab0658e8456254821f1b.",
+  "sources": {
+    "usda_foundation": {
+      "dataset": "Foundation Foods",
+      "name": "USDA FoodData Central - Foundation Foods (CSV)",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2025-12-18.zip",
+      "page_url": "https://fdc.nal.usda.gov/download-datasets/",
+      "version": "2025-12-18",
+      "source_updated_at": "2025-12-18",
+      "license": "CC0 1.0",
+      "bytes": 3559820,
+      "sha256": "3850de85effd6d9aa471f48aab2a76c20f9bc5feb3f2f52c8ce693f9cf75d52b",
+      "archive": "FoodData_Central_foundation_food_csv_2025-12-18.zip",
+      "extract_dir": "FoodData_Central_foundation_food_csv_2025-12-18"
+    },
+    "usda_sr_legacy": {
+      "dataset": "SR Legacy",
+      "name": "USDA FoodData Central - SR Legacy (CSV)",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+      "page_url": "https://fdc.nal.usda.gov/download-datasets/",
+      "version": "2018-04",
+      "source_updated_at": "2018-04-01",
+      "license": "CC0 1.0",
+      "bytes": 6074592,
+      "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+      "archive": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+      "extract_dir": "FoodData_Central_sr_legacy_food_csv_2018-04"
+    },
+    "usda_survey_fndds": {
+      "dataset": "Survey (FNDDS)",
+      "name": "USDA FoodData Central - Survey Foods / FNDDS (CSV)",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_csv_2024-10-31.zip",
+      "page_url": "https://fdc.nal.usda.gov/download-datasets/",
+      "version": "2024-10-31",
+      "source_updated_at": "2024-10-31",
+      "license": "CC0 1.0",
+      "bytes": 3325692,
+      "sha256": "5ccc25ec2777a8982fbb61378a42f415316173eb11e48c9a8ba4cb19f5a4f29c",
+      "archive": "FoodData_Central_survey_food_csv_2024-10-31.zip",
+      "extract_dir": "FoodData_Central_survey_food_csv_2024-10-31"
+    },
+    "off_bg": {
+      "dataset": "Open Food Facts Bulgaria (kaltrak-db pack)",
+      "name": "Open Food Facts - Bulgaria (kaltrak-db SQLite pack)",
+      "url": "https://github.com/mihai-stancu/kaltrak-db/releases/download/v26.12.03/bg.sqlite.zip",
+      "release_url": "https://github.com/mihai-stancu/kaltrak-db/releases/tag/v26.12.03",
+      "repo_url": "https://github.com/mihai-stancu/kaltrak-db",
+      "upstream_url": "https://world.openfoodfacts.org",
+      "version": "v26.12.03",
+      "source_updated_at": "2026-12-03",
+      "license": "ODbL 1.0 / DbCL 1.0",
+      "bytes": 2903466,
+      "sha256": "41d986b214f2a6cdeedacfc201e129f0c9246d6ad54fab0658e8456254821f1b",
+      "archive": "bg.sqlite.zip",
+      "extract_dir": "bg.sqlite",
+      "sqlite_bytes": 5537792,
+      "sqlite_sha256": "a4a05ccb0152f100b0142164c718e951b99767dc4f01f0a10225a110c0c2a996"
+    }
+  }
+}
