@@ -7,6 +7,12 @@ const base = "/personal-nutrition-pwa/";
 
 export default defineConfig({
   base,
+  optimizeDeps: {
+    exclude: ["@sqlite.org/sqlite-wasm"],
+  },
+  worker: {
+    format: "es",
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -46,7 +52,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,svg,ico,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,png,svg,ico,webmanifest,wasm,json}"],
         navigateFallback: "index.html",
       },
     }),
