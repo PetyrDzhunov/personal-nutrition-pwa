@@ -5,6 +5,7 @@ import { DiaryPage } from "../features/diary/DiaryPage";
 import { FoodsPage } from "../features/foods/FoodsPage";
 import { PlannerPage } from "../features/planner/PlannerPage";
 import { ProgressPage } from "../features/progress/ProgressPage";
+import { SettingsPage } from "../features/settings/SettingsPage";
 import { TodayPage } from "../features/today/TodayPage";
 import { AppShell } from "./AppShell";
 
@@ -32,6 +33,7 @@ export function App() {
             <Route path="foods" element={<FoodsPage />} />
             <Route path="plan" element={<PlannerPage />} />
             <Route path="progress" element={<ProgressPage />} />
+            <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

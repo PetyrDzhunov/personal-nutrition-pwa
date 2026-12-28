@@ -1,6 +1,7 @@
-import { Leaf, WifiOff } from "lucide-react";
+import { Leaf, Settings, WifiOff } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { navItems } from "./navigation";
+import { RuntimeNotice } from "./RuntimeNotice";
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return [
@@ -61,13 +62,30 @@ export function AppShell() {
             ))}
           </nav>
 
-          <span className="hidden items-center gap-2 rounded-full bg-forest/8 px-3.5 py-2 text-xs font-semibold text-forest lg:inline-flex">
-            <WifiOff className="size-3.5" aria-hidden="true" />
-            Локални данни
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden items-center gap-2 rounded-full bg-forest/8 px-3.5 py-2 text-xs font-semibold text-forest lg:inline-flex">
+              <WifiOff className="size-3.5" aria-hidden="true" />
+              Локални данни
+            </span>
+            <NavLink
+              to="/settings"
+              aria-label="Настройки"
+              title="Настройки"
+              className={({ isActive }) =>
+                `grid size-11 place-items-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
+                  isActive ? "bg-ink text-paper" : "text-ink/60 hover:bg-ink/5 hover:text-ink"
+                }`
+              }
+            >
+              <Settings className="size-5" aria-hidden="true" />
+            </NavLink>
+          </div>
         </header>
 
         <main className="flex-1 py-6 md:py-9">
+          <div className="mb-4 empty:hidden">
+            <RuntimeNotice />
+          </div>
           <Outlet />
         </main>
 
