@@ -1,0 +1,11 @@
+Food seed build trigger.
+
+Pushing a change to any file in .github/food-seed/** on main runs the
+"Build food seed" workflow (.github/workflows/build-food-seed.yml). It downloads
+the pinned USDA FoodData Central and kaltrak-db (Open Food Facts Bulgaria)
+exports into the git-ignored .cache/food-data/, verifies checksums, regenerates
+public/seed/foods.json + public/seed/manifest.json, validates them and commits
+the generated files. You can also run the workflow manually via workflow_dispatch.
+
+To request a rebuild, bump this marker (for example change the date below).
+Last requested rebuild: 2026-12-29 (version 2026.12.29-1)

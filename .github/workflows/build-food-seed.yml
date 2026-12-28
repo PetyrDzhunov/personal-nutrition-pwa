@@ -1,0 +1,96 @@
+# Build the offline food seed (USDA FoodData Central + Open Food Facts BG)
+# from pinned, checksum-verified source exports and commit the generated
+# public/seed/foods.json + public/seed/manifest.json.
+#
+# Trigger it by pushing a change to .github/food-seed/** (e.g. touch the marker
+# file) or manually via Actions -> "Build food seed" -> Run workflow.
+# Raw source archives are downloaded into .cache/food-data (git-ignored) and
+# are never committed. See docs/DATA.md.
+name: Build food seed
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/food-seed/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-food-seed
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: '3.13'
+  NODE_VERSION: '24'
+  PNPM_VERSION: '12.29.0'
+
+jobs:
+  build:
+    name: Build, validate and commit food seed
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # Needed for `git push` with GITHUB_TOKEN (contents: write).
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Download and verify pinned sources
+        run: python tools/data/fetch_sources.py
+
+      - name: Build seed and manifest
+        run: python tools/data/build_seed.py
+
+      - name: Validate seed (Python contract checks)
+        run: python tools/data/validate_seed.py
+
+      - name: Install JS dependencies for Zod verification
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Validate seed with the app Zod schema and query it
+        run: node tools/data/verify_seed.mjs
+
+      - name: Upload generated seed artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: food-seed
+          path: |
+            public/seed/foods.json
+            public/seed/manifest.json
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Commit and push generated seed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/seed/foods.json public/seed/manifest.json
+          if git diff --cached --quiet; then
+            echo "Food seed is already up to date; nothing to commit."
+          else
+            SEED_VERSION=$(python -c "import json; print(json.load(open('public/seed/manifest.json', encoding='utf-8'))['version'])")
+            git commit -m "chore: rebuild food seed ${SEED_VERSION}"
+            git push
+          fi
