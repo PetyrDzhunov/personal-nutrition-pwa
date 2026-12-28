@@ -9,3 +9,4 @@ the generated files. You can also run the workflow manually via workflow_dispatc
 
 To request a rebuild, bump this marker (for example change the date below).
 Last requested rebuild: 2026-12-29 (version 2026.12.29-1)
+Trigger note: re-run after the generated food seed was committed so CI/CD builds and deploys with the offline catalog.
