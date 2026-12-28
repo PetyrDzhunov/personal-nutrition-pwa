@@ -1,0 +1,42 @@
+# Идемпотентно зареждане на labels, milestones и issues от .github/bootstrap/issues.json.
+# Скриптът не променя файлове в хранилището, така че не задейства нов push/workflow.
+name: Bootstrap GitHub issues
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/bootstrap/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: bootstrap-issues
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    name: Bootstrap labels, milestones and issues
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Bootstrap labels, milestones and issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: node .github/bootstrap/bootstrap-issues.mjs
