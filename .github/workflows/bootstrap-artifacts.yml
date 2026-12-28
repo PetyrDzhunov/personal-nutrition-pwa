@@ -1,0 +1,60 @@
+# Еднократна помощ за първоначалното публикуване: генерира lockfile и PNG иконите
+# в GitHub runner-а, защото binary файловете не могат да се качат през MCP.
+# След успешен run workflow-ът и marker файлът могат да се премахнат.
+name: Bootstrap generated artifacts
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/bootstrap-artifacts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    name: Generate lockfile and PWA icons
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.29.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Generate pnpm lockfile
+        run: pnpm install --lockfile-only --ignore-scripts
+
+      - name: Set up Python virtual environment
+        run: python3 -m venv .venv
+
+      - name: Install Pillow
+        run: .venv/bin/python -m pip install --quiet pillow
+
+      - name: Generate PWA icons
+        run: .venv/bin/python tools/dev/generate-icons.py
+
+      - name: Commit generated artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pnpm-lock.yaml public/pwa-192x192.png public/pwa-512x512.png public/maskable-512x512.png public/apple-touch-icon.png public/favicon.png
+          if git diff --cached --quiet; then
+            echo "Generated artifacts are already up to date."
+          else
+            git commit -m "chore: generate lockfile and PWA icons"
+            git push
+          fi

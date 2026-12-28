@@ -1,0 +1,80 @@
+name: Нова функция
+description: Предложи нова функция или подобрение за личното хранително PWA.
+title: "[Feature] "
+labels:
+  - "type:feature"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Благодарим! Опиши **нуждата или проблема**, не само решението.
+        Приложението е лично, локално и офлайн: без акаунт, backend, реклами, аналитики и платени услуги.
+        Не включвай лични хранителни данни, резервни копия, токени или пароли.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Проблем или нужда
+      description: Какво ти пречи или какво ти липсва в момента?
+      placeholder: "Например: искам да мога да..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предложено решение
+      description: Каква функционалност предлагаш и как трябва да се държи?
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерии за готовност
+      description: Как ще разберем, че функцията работи? Изброй конкретни проверими условия.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Област
+      description: Коя част от приложението или проекта засяга?
+      options:
+        - Профил и цели
+        - Хранителна база и търсене
+        - Баркод скенер
+        - Дневник
+        - Собствени храни, рецепти, ястия
+        - Тегло, мерки, вода, графики
+        - Планер и списък за пазаруване
+        - Експорт, импорт, резервно копие
+        - PWA, офлайн, достъпност
+        - CI/CD, инструменти, документация
+        - Друго
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Проверки за обхват
+      options:
+        - label: Функцията може да работи локално и офлайн, без акаунт, backend или платена услуга.
+          required: true
+        - label: Не изисква данни, код, текстове или търговски марки на MyFitnessPal.
+          required: true
+        - label: Не съдържа тайни или лични хранителни данни.
+          required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Алтернативи и допълнителен контекст
+      description: Други начини за решаване на проблема, връзки или screenshot-и (без лични данни).
+    validations:
+      required: false

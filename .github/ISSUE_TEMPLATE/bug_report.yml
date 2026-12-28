@@ -1,0 +1,93 @@
+name: Докладване на бъг
+description: Докладвай грешка в приложението, PWA или CI/CD.
+title: "[Bug] "
+labels:
+  - "type:bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Благодарим! **Не включвай лични хранителни данни, резервни копия, токени или пароли.**
+        Прикачвай screenshot-и само ако не съдържат лични данни.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Какво се случи?
+      description: Кратко и конкретно описание на грешката.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Какво очакваше да се случи?
+      description: Очакваното поведение.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Стъпки за възпроизвеждане
+      description: Колкото по-малки са стъпките, толкова по-лесно е да се поправи.
+      placeholder: |
+        1. Отвори...
+        2. Натисни...
+        3. Виж...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Версия / commit
+      description: Кратък SHA от main (виж deploy-а в Actions) или дата на версията.
+      placeholder: "Например: 1a2b3c4 или 28.12.2026"
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Среда
+      description: Устройство, операционна система, браузър и версия; инсталирано ли е като PWA.
+      placeholder: "Например: Android 15, Chrome 145, инсталирано PWA"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Област
+      description: Коя част от приложението или проекта е засегната?
+      options:
+        - Профил и цели
+        - Хранителна база и търсене
+        - Баркод скенер
+        - Дневник
+        - Собствени храни, рецепти, ястия
+        - Тегло, мерки, вода, графики
+        - Планер и списък за пазаруване
+        - Експорт, импорт, резервно копие
+        - PWA, офлайн, достъпност
+        - CI/CD, инструменти, документация
+        - Друго
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Допълнителна информация
+      description: Съобщения за грешка, screenshot-и (без лични данни) или други детайли.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Поверителност
+      options:
+        - label: Не съм включил(а) тайни или лични хранителни данни в този доклад.
+          required: true

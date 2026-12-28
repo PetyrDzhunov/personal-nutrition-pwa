@@ -1,0 +1,2 @@
+This marker triggers the one-time generation of pnpm-lock.yaml and the PNG PWA icons.
+It can be removed after the artifacts have been committed.
