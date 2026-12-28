@@ -40,10 +40,10 @@
 | **T-012** | M4 | Списък за пазаруване | Агрегация от плана според порциите, групиране по продукт/мярка, отметки, копиране | T-011 | **Done** |
 | **T-013** | M5 | JSON/CSV експорт и импорт | Пълен backup с версия; Zod валидация; възстановяване на чист профил; CSV файлове | T-008, T-009, T-010, T-011, T-012 | **Done** |
 | **T-014** | M5 | Офлайн, storage persistence, single-tab guard | PWA работи офлайн; `storage.persist()`; втори таб се блокира с ясно съобщение; напомняне за backup | T-001, T-002 | **Done** |
-| **T-015** | M5 | E2E, достъпност и приемане | Всички критерии от брифа са автоматизирани/проверени на мобилен и десктоп | T-006…T-014 | **Done** — CI #15: 8 приемателни + production/offline PWA тестове |
+| **T-015** | M5 | E2E, достъпност и приемане | Всички критерии от брифа са автоматизирани/проверени на мобилен и десктоп | T-006…T-014 | **Done** — CI #16: 8 приемателни + production/offline PWA тестове |
 | **T-016** | M6 | Release проверка и инструкции | Публичният URL минава всички критерии; README/упътване, release бележки, без тайни | T-015, T-018 | **Done** — [RELEASE.md](RELEASE.md) |
 | **T-017** | M0 | GitHub repo, issues и защита на main | Repository е създадено; backlog е импортиран; labels/milestones са налични; main е защитен | достъп до GitHub | **Done** — repo, issues, labels/milestones и Pages са готови; branch protection е опционална hardening стъпка и не е включена |
-| **T-018** | M0 | CI/CD и автоматичен deploy | PR checks (lint, typecheck, unit, build, E2E), автоматичен deploy на `main` към GitHub Pages, шаблони и кратко упътване за нова функция | T-001 | **Done** — CI #15 зелен; Pages Source = GitHub Actions; seed workflow успешен |
+| **T-018** | M0 | CI/CD и автоматичен deploy | PR checks (lint, typecheck, unit, build, E2E), автоматичен deploy на `main` към GitHub Pages, шаблони и кратко упътване за нова функция | T-001 | **Done** — CI #16 зелен; Pages Source = GitHub Actions; seed workflow успешен |
 
 ---
 
@@ -74,5 +74,5 @@
 
 - [x] Repository, Issues, labels, milestones и GitHub Pages (T-017).
 - [x] Всички функционални модули T-001…T-014 са качени в `main`; seed pipeline генерира 21 611 храни.
-- [x] T-015 приемателни E2E тестове и финална проверка на публичния URL (CI #15).
+- [x] T-015 приемателни E2E тестове и финална проверка на публичния URL (CI #16).
 - [x] T-016 release бележки и инструкции за телефон ([RELEASE.md](RELEASE.md)).

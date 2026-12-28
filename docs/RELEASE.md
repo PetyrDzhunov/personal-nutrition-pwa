@@ -37,11 +37,11 @@
 - `pnpm lint`, `pnpm typecheck` — успешно.
 - `pnpm test` — 149 unit теста в 11 файла (изчисления, миграции, рецепти, планер, пазаруване, backup/CSV, храни).
 - `pnpm build` — production PWA със service worker и precache на app shell + seed каталога.
-- Playwright E2E (Chromium, GitHub Actions, CI/CD #15 върху `f07f175`):
+- Playwright E2E (Chromium, GitHub Actions, CI/CD #16 върху `f07f175`):
   - app shell навигация и SQLite/OPFS persistence/export/import;
   - 8 приемателни сценария: онбординг/цели/източници, търсене/баркод, дневник/Quick Add/150 г/snapshot, рецепта 4 порции и 2 порции в дневника, тегло/мерки/вода/графики, планер/помощник/пазаруване, JSON+CSV backup/импорт, мобилен 360 px;
   - production preview със service worker: офлайн reload, локално търсене без интернет, manifest проверки.
-- CI/CD #15 (commit `f07f175`) — Quality (149 unit теста), E2E (приемателни + production/offline PWA), Build и Deploy към GitHub Pages: **всички успешни**. CI/CD #12 (`deb9310`) беше първият успешен deploy на пълната версия със seed каталога.
+- CI/CD #16 (commit `f07f175`) — Quality (149 unit теста), E2E (приемателни + production/offline PWA), Build и Deploy към GitHub Pages: **всички успешни**. CI/CD #12 (`deb9310`) беше първият успешен deploy на пълната версия със seed каталога.
 - Ръчна проверка на публичния URL: базата стартира (`databaseStatus=ready`), seed-ът се импортира (21 611 записа), service worker контролира страницата; онбордингът, Quick Add, търсенето и баркод търсенето работят.
 
 ## Инсталиране и употреба на телефон
