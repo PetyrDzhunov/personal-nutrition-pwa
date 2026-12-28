@@ -91,6 +91,7 @@ python tools/data/validate_seed.py
 - [Архитектура](docs/ARCHITECTURE.md)
 - [Хранителни данни и ETL](docs/DATA.md)
 - [CI/CD и GitHub Pages](docs/CI-CD.md)
+- [Release бележки v0.1.0](docs/RELEASE.md)
 - [AI инструменти и GitHub процес](docs/TOOLING.md)
 - [Backlog](docs/BACKLOG.md)
 
