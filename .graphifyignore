@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.tools/
+.cache/
+graphify-out/
+tools/data/raw/
+tools/data/cache/
+public/data/*.gz
+*.min.js

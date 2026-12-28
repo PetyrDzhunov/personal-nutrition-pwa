@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@hookform/resolvers@7.0.37'
+verifyDepsBeforeRun: false

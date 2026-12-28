@@ -1,2 +1,40 @@
-# personal-nutrition-pwa
-Personal local-first Bulgarian nutrition PWA: React, TypeScript, SQLite WASM. Independent of MyFitnessPal.
+# Личен хранителен дневник (PWA)
+
+Лично, локално-първо приложение за проследяване на хранене, тегло, вода и седмично меню, на български език. Вдъхновено от функционалностите на MyFitnessPal, но **без негови данни, код, дизайн или търговски марки**.
+
+**Текущ етап:** архитектура, инструменти и CI/CD са подготвени; очаква се създаване на GitHub repository и стартиране на T-001.
+
+## Документи
+
+- [Проучване на MyFitnessPal](docs/MyFitnessPal-research.md) — функции, цени, база данни, лицензи.
+- [Бриф за изпълнение](docs/PROJECT-BRIEF.md) — фиксиран обхват и критерии за приемане.
+- [Технологичен стек и архитектура](docs/ARCHITECTURE.md) — избраният стек, съхранение и рискове.
+- [AI инструменти и GitHub](docs/TOOLING.md) — Graphify, MCP, GitHub връзка и правила.
+- [CI/CD и автоматичен deploy](docs/CI-CD.md) — GitHub Actions, GitHub Pages и процес за нови функции.
+- [Backlog](docs/BACKLOG.md) — задачи, milestones и работен процес.
+
+## Кратко за решението
+
+- **PWA** за телефон и компютър; един потребител, един основен профил, без синхронизация.
+- **React + TypeScript + Vite**, **SQLite WASM** в Worker с `opfs-sahpool`, FTS5 търсене.
+- **Само локални данни** в първата версия: без сървър, акаунти, реклами и AI runtime.
+- **Хранителни източници:** USDA FoodData Central (CC0) и Open Food Facts (ODbL) + собствени храни.
+- **Без абонамент:** 0 лв./мес. за задължителните функции.
+
+## Инструменти за разработка
+
+Graphify CLI е инсталиран локално в `.tools/graphify-venv`; не е зависимост на приложението.
+
+```powershell
+.\tools\dev\graphify.ps1 --version
+```
+
+GitHub MCP е свързан като `PetyrDzhunov`, но repository още не е създадено — PAT няма право за създаване на repository. Локалният GitHub CLI е наличен в `.tools/gh`, без вход. Виж [TOOLING.md](docs/TOOLING.md).
+
+## Статус на хранителните данни
+
+Приложението не съдържа и няма да извлича данни от MyFitnessPal. USDA FDC е public domain (CC0 1.0); Open Food Facts се използва при условията на ODbL 1.0 и изисква атрибуция.
+
+## Лиценз
+
+Лицензът за кода на самия проект предстои да бъде избран от собственика. Външните хранителни данни и инструменти запазват собствените си лицензи.
