@@ -219,15 +219,15 @@ test("търсене: USDA на български, OFF български пр�
   await page.getByRole("button", { name: "Намери", exact: true }).click();
   await expect(page.getByText(/Няма намерен продукт с баркод\s*9999999999999/)).toBeVisible();
   await page.getByRole("button", { name: "Създай храна с този баркод", exact: true }).click();
-  await expect(page.getByRole("tab", { name: "Собствени храни", exact: true })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
   const ownDialog = page.getByRole("dialog", { name: "Нова храна", exact: true });
   await expect(ownDialog).toBeVisible();
   await expect(ownDialog.getByLabel("Баркод", { exact: true })).toHaveValue("9999999999999");
   await ownDialog.getByRole("button", { name: "Отказ", exact: true }).click();
   await expect(ownDialog).toBeHidden();
+  await expect(page.getByRole("tab", { name: "Собствени храни", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 
   expectOnlyLocalRequests(requests);
 });
