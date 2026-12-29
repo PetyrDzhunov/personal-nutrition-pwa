@@ -270,6 +270,10 @@ function makeRichBackup(): BackupFile {
           kcal: 100,
         },
       ],
+      supplementLogs: [
+        { date: "2026-12-28", supplement_key: "creatine" },
+        { date: "2026-12-28", supplement_key: "vitamin_d3" },
+      ],
       weights: [{ date: "2026-12-28", weight_kg: 70.5, note: "сутрин" }],
       measurements: [
         { date: "2026-12-28", type: "waist", value_cm: 80.5 },
@@ -436,6 +440,7 @@ describe("backup JSON validation", () => {
       recipes: [],
       savedMeals: [],
       diaryEntries: [],
+      supplementLogs: [],
       weights: [],
       measurements: [],
       waterLogs: [],
@@ -471,6 +476,7 @@ describe("backup JSON validation", () => {
     expect(count("recipes")).toBe(1);
     expect(count("savedMeals")).toBe(1);
     expect(count("diaryEntries")).toBe(2);
+    expect(count("supplementLogs")).toBe(2);
     expect(count("weights")).toBe(1);
     expect(count("measurements")).toBe(2);
     expect(count("waterLogs")).toBe(1);
@@ -521,6 +527,17 @@ describe("backup JSON validation", () => {
 
   it("rejects malformed JSON with a Bulgarian message", () => {
     expect(() => parseBackupJson("{ not json")).toThrow("не е валиден JSON");
+  });
+
+  it("rejects unknown supplement keys", () => {
+    expect(() =>
+      validateBackup({
+        ...minimal,
+        data: {
+          supplementLogs: [{ date: "2026-12-28", supplement_key: "unknown" }],
+        },
+      }),
+    ).toThrow();
   });
 
   it("reports invalid row values", () => {
@@ -590,6 +607,9 @@ describe("buildImportStatements", () => {
     expect(indexOfDelete("grocery_items")).toBeLessThan(indexOfDelete("meal_plans"));
     expect(indexOfDelete("meal_plan_items")).toBeLessThan(indexOfDelete("meal_plans"));
     expect(indexOfDelete("diary_entries")).toBeLessThan(indexOfDelete("meal_slots"));
+    expect(statements.some((statement) => statement.sql === "DELETE FROM supplement_logs")).toBe(
+      true,
+    );
     expect(indexOfDelete("meal_plan_items")).toBeLessThan(indexOfDelete("meal_slots"));
     expect(indexOfDelete("saved_meal_items")).toBeLessThan(indexOfDelete("saved_meals"));
     expect(indexOfDelete("recipe_ingredients")).toBeLessThan(indexOfDelete("recipes"));
@@ -643,6 +663,13 @@ describe("buildImportStatements", () => {
     expect(diaryInserts[0]?.params?.[1]).toBe(50);
     expect(diaryInserts[0]?.params?.[3]).toBe(100);
     expect(diaryInserts[1]?.params?.[1]).toBe(51);
+
+    const supplementInserts = sqlStatementsStarting(statements, "INSERT INTO supplement_logs");
+    expect(supplementInserts).toHaveLength(2);
+    expect(supplementInserts.map((statement) => statement.params?.[1])).toEqual([
+      "creatine",
+      "vitamin_d3",
+    ]);
 
     const planInserts = sqlStatementsStarting(statements, "INSERT INTO meal_plans");
     expect(planInserts[0]?.params?.[0]).toBe(80);

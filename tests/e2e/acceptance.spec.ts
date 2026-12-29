@@ -243,6 +243,22 @@ test("дневник: Quick Add 350 kcal, храна 150 г, persistence и snap
   await openApp(page);
   await openDiary(page);
 
+  // Добавки: отметките са в горната част на дневника и се пазят по дата.
+  const creatine = page.getByRole("checkbox", { name: "Креатин", exact: true });
+  await expect(creatine).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Магнезий", exact: true })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Витамин D3", exact: true })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Омега 3", exact: true })).toBeVisible();
+  await creatine.check();
+  await expect(creatine).toBeChecked();
+  await expect(page.getByText("1 от 4", { exact: true })).toBeVisible();
+
+  // Отметката е само за избрания ден.
+  await page.getByRole("button", { name: "Предишен ден", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Креатин", exact: true })).not.toBeChecked();
+  await page.getByRole("button", { name: "Днес", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "Креатин", exact: true })).toBeChecked();
+
   // Quick Add: 350 kcal и 20 г протеин за днес.
   await quickAdd(page, {
     meal: "Обяд",
@@ -277,6 +293,23 @@ test("дневник: Quick Add 350 kcal, храна 150 г, persistence и snap
   // 150 г × 200 kcal/100 г = 300 kcal; 150 г × 10 г/100 г = 15 г протеин.
   await openDiary(page);
   await addFoodToDiary(page, "Обяд", foodName, "150");
+
+  // След запис храната се появява първа в „Често използвани“ при следващо добавяне.
+  await lunch.getByRole("button", { name: "Добави храна", exact: true }).click();
+  const frequentDialog = page.getByRole("dialog", {
+    name: "Добавяне към дневника",
+    exact: true,
+  });
+  const frequent = frequentDialog.getByRole("region", {
+    name: "Често използвани храни",
+    exact: true,
+  });
+  await expect(
+    frequent.getByRole("button", { name: new RegExp(escapeRegex(foodName)) }),
+  ).toBeVisible();
+  await frequentDialog.getByRole("button", { name: "Затвори", exact: true }).first().click();
+  await expect(frequentDialog).toBeHidden();
+
   await expect(lunch.getByText(foodName, { exact: true })).toBeVisible();
   // „150 г“ се показва и като детайл, и като количество на записа.
   await expect(lunch.getByText("150 г", { exact: true }).first()).toBeVisible();
@@ -290,6 +323,7 @@ test("дневник: Quick Add 350 kcal, храна 150 г, persistence и snap
   await expect(
     page.getByRole("heading", { level: 1, name: "Храненията, подредени" }),
   ).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Креатин", exact: true })).toBeChecked();
   await expect(lunch.getByText(foodName, { exact: true })).toBeVisible();
   await expect(lunch.getByText("Калории 300 kcal", { exact: true })).toBeVisible();
   await expect(lunch.getByText("Калории 350 kcal", { exact: true })).toBeVisible();

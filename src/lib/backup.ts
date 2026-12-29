@@ -19,6 +19,8 @@ import {
   type SavedMealItemRow,
   type SavedMealRow,
   SOURCE_LABELS,
+  SUPPLEMENT_KEYS,
+  type SupplementLogRow,
   type WaterLogRow,
   type WeightRow,
 } from "../db/models";
@@ -497,6 +499,13 @@ const diaryEntrySchema = z.object({
   updated_at: optionalTimestamp,
 });
 
+const supplementLogSchema = z.object({
+  date: isoDate,
+  supplement_key: z.enum(SUPPLEMENT_KEYS),
+  created_at: optionalTimestamp,
+  updated_at: optionalTimestamp,
+});
+
 const weightSchema = z.object({
   date: isoDate,
   weight_kg: z.number().positive(),
@@ -579,6 +588,7 @@ const backupDataSchema = z.object({
   recipes: z.array(recipeSchema).default([]),
   savedMeals: z.array(savedMealSchema).default([]),
   diaryEntries: z.array(diaryEntrySchema).default([]),
+  supplementLogs: z.array(supplementLogSchema).default([]),
   weights: z.array(weightSchema).default([]),
   measurements: z.array(measurementSchema).default([]),
   waterLogs: z.array(waterLogSchema).default([]),
@@ -736,6 +746,7 @@ export function summarizeBackup(backup: BackupFile): BackupSummaryItem[] {
       ...(savedMealItemCount > 0 ? { detail: `${savedMealItemCount} елемента` } : {}),
     },
     { key: "diaryEntries", label: "Записи в дневника", count: data.diaryEntries.length },
+    { key: "supplementLogs", label: "Добавки", count: data.supplementLogs.length },
     { key: "weights", label: "Тегло", count: data.weights.length },
     { key: "measurements", label: "Измервания", count: data.measurements.length },
     { key: "waterLogs", label: "Вода", count: data.waterLogs.length },
@@ -787,13 +798,15 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
       ),
     ]);
 
-  const [diaryRows, weightRows, measurementRows, waterRows, planRows] = await Promise.all([
-    dbQuery<DiaryEntryRow>("SELECT * FROM diary_entries ORDER BY date, id"),
-    dbQuery<WeightRow>("SELECT * FROM weights ORDER BY date"),
-    dbQuery<MeasurementRow>("SELECT * FROM measurements ORDER BY date, id"),
-    dbQuery<WaterLogRow>("SELECT * FROM water_logs ORDER BY date"),
-    dbQuery<MealPlanRow>("SELECT * FROM meal_plans ORDER BY id"),
-  ]);
+  const [diaryRows, supplementRows, weightRows, measurementRows, waterRows, planRows] =
+    await Promise.all([
+      dbQuery<DiaryEntryRow>("SELECT * FROM diary_entries ORDER BY date, id"),
+      dbQuery<SupplementLogRow>("SELECT * FROM supplement_logs ORDER BY date, supplement_key"),
+      dbQuery<WeightRow>("SELECT * FROM weights ORDER BY date"),
+      dbQuery<MeasurementRow>("SELECT * FROM measurements ORDER BY date, id"),
+      dbQuery<WaterLogRow>("SELECT * FROM water_logs ORDER BY date"),
+      dbQuery<MealPlanRow>("SELECT * FROM meal_plans ORDER BY id"),
+    ]);
 
   const [planItemRows, groceryRows] = await Promise.all([
     dbQuery<MealPlanItemRow>(
@@ -834,6 +847,7 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
       recipes,
       savedMeals,
       diaryEntries: diaryRows,
+      supplementLogs: supplementRows,
       weights: weightRows,
       measurements: measurementRows,
       waterLogs: waterRows,
@@ -922,6 +936,7 @@ export function buildImportStatements(
   add("DELETE FROM measurements");
   add("DELETE FROM weights");
   add("DELETE FROM diary_entries");
+  add("DELETE FROM supplement_logs");
   add("DELETE FROM saved_meal_items");
   add("DELETE FROM saved_meals");
   add("DELETE FROM recipe_ingredients");
@@ -1111,6 +1126,13 @@ export function buildImportStatements(
         entry.created_at ?? nowIso,
         entry.updated_at ?? nowIso,
       ],
+    );
+  });
+
+  data.supplementLogs.forEach((log) => {
+    add(
+      "INSERT INTO supplement_logs (date, supplement_key, created_at, updated_at) VALUES (?, ?, ?, ?)",
+      [log.date, log.supplement_key, log.created_at ?? nowIso, log.updated_at ?? nowIso],
     );
   });
 

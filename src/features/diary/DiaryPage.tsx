@@ -28,6 +28,7 @@ import { EditEntryDialog } from "./EditEntryDialog";
 import { errorMessage, totalsFromEntries, weeklyTotals } from "./logic";
 import { MealCard } from "./MealCard";
 import { QuickAddDialog } from "./QuickAddDialog";
+import { SupplementsPanel } from "./SupplementsPanel";
 import { WeekOverview } from "./WeekOverview";
 
 export function DiaryPage() {
@@ -177,6 +178,8 @@ export function DiaryPage() {
       {notice ? <Alert tone="info">{notice}</Alert> : null}
 
       <DateNavigator date={selectedDate} onSelectDate={handleSelectDate} />
+
+      <SupplementsPanel key={selectedDate} date={selectedDate} />
 
       {loadErrors.length > 0 ? (
         <div className="space-y-3">

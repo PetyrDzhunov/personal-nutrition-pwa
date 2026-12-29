@@ -30,6 +30,7 @@ describe("initial schema", () => {
         "meal_slots",
         "recipe_ingredients",
         "recipes",
+        "supplement_logs",
         "water_logs",
         "weights",
       ]),
@@ -79,5 +80,32 @@ describe("initial schema", () => {
 
   it("has a latest schema version", () => {
     expect(latestSchemaVersion).toBeGreaterThanOrEqual(1);
+  });
+
+  it("stores one supplement check per date and supplement", () => {
+    const database = createDatabase();
+    database
+      .prepare("INSERT INTO supplement_logs (date, supplement_key) VALUES (?, ?)")
+      .run("2026-12-29", "creatine");
+    expect(() =>
+      database
+        .prepare("INSERT INTO supplement_logs (date, supplement_key) VALUES (?, ?)")
+        .run("2026-12-29", "creatine"),
+    ).toThrow();
+    expect(() =>
+      database
+        .prepare("INSERT INTO supplement_logs (date, supplement_key) VALUES (?, ?)")
+        .run("2026-12-29", "unknown"),
+    ).toThrow();
+    database
+      .prepare("INSERT INTO supplement_logs (date, supplement_key) VALUES (?, ?)")
+      .run("2026-12-29", "vitamin_d3");
+    database
+      .prepare("INSERT INTO supplement_logs (date, supplement_key) VALUES (?, ?)")
+      .run("2026-12-30", "creatine");
+    expect(database.prepare("SELECT COUNT(*) AS count FROM supplement_logs").get()).toEqual({
+      count: 3,
+    });
+    database.close();
   });
 });

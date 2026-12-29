@@ -21,7 +21,7 @@ type BusyState = "json" | "csv" | "import" | null;
 
 function restoredSummary(backup: BackupFile): string {
   const data = backup.data;
-  return `Възстановени: ${data.diaryEntries.length} записа в дневника, ${data.goals.length} цели, ${data.recipes.length} рецепти, ${data.measurements.length} измервания, ${data.mealPlans.length} плана и ${data.groceryItems.length} продукта за пазаруване.`;
+  return `Възстановени: ${data.diaryEntries.length} записа в дневника, ${data.supplementLogs.length} отметки за добавки, ${data.goals.length} цели, ${data.recipes.length} рецепти, ${data.measurements.length} измервания, ${data.mealPlans.length} плана и ${data.groceryItems.length} продукта за пазаруване.`;
 }
 
 export function BackupSection() {

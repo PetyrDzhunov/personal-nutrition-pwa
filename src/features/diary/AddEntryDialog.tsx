@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AppDialog,
@@ -32,6 +32,7 @@ import {
   scaleNutrients,
 } from "../../lib/nutrition";
 import { insertDiaryEntry } from "./diaryApi";
+import { type FrequentFoodRow, listFrequentFoods } from "./frequentFoods";
 import {
   buildFoodEntry,
   buildRecipeEntry,
@@ -87,6 +88,46 @@ function NutrientLine({ values }: { values: MacroValues }) {
   );
 }
 
+function FoodOptionButton({
+  food,
+  onSelect,
+  note,
+}: {
+  food: FoodRow;
+  onSelect: () => void;
+  note?: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="h-full w-full rounded-2xl border border-ink/10 bg-white/60 p-3 text-left transition hover:border-forest/30 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="break-words font-semibold">{food.name}</p>
+          <p className="mt-0.5 text-xs text-ink/50">
+            {food.brand ?? "—"} · {SOURCE_LABELS[food.source]}
+          </p>
+        </div>
+        <div className="text-left text-xs sm:text-right">
+          <p className="font-bold text-ink">{formatNutrient(food.kcal_100g, 0)} kcal / 100 г</p>
+          <p className="mt-0.5 text-ink/55">
+            Б {formatAmount(food.protein_100g, 1, "г")} · В {formatAmount(food.carbs_100g, 1, "г")}{" "}
+            · М {formatAmount(food.fat_100g, 1, "г")}
+          </p>
+        </div>
+      </div>
+      {isIncompleteFood(food) || note ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {isIncompleteFood(food) ? <Badge tone="sun">непълен запис</Badge> : null}
+          {note}
+        </div>
+      ) : null}
+    </button>
+  );
+}
+
 export function AddEntryDialog({
   open,
   onOpenChange,
@@ -115,6 +156,9 @@ export function AddEntryDialog({
   const [results, setResults] = useState<FoodRow[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [frequentFoods, setFrequentFoods] = useState<FrequentFoodRow[]>([]);
+  const [frequentLoading, setFrequentLoading] = useState(false);
+  const [frequentError, setFrequentError] = useState<string | null>(null);
   const [selectedFood, setSelectedFood] = useState<FoodRow | null>(null);
   const [foodServings, setFoodServings] = useState<FoodServingRow[]>([]);
   const [servingsLoading, setServingsLoading] = useState(false);
@@ -142,6 +186,9 @@ export function AddEntryDialog({
     setResults([]);
     setSearching(false);
     setSearchError(null);
+    setFrequentFoods([]);
+    setFrequentLoading(false);
+    setFrequentError(null);
     setSelectedFood(null);
     setFoodServings([]);
     setServingsLoading(false);
@@ -157,6 +204,12 @@ export function AddEntryDialog({
 
   useEffect(() => {
     if (!open || tab !== "food" || selectedFood) {
+      return;
+    }
+    if (searchTerm.trim() === "") {
+      setResults([]);
+      setSearching(false);
+      setSearchError(null);
       return;
     }
     let cancelled = false;
@@ -186,6 +239,35 @@ export function AddEntryDialog({
       window.clearTimeout(timer);
     };
   }, [open, tab, searchTerm, sourceFilter, selectedFood]);
+
+  useEffect(() => {
+    if (!open || tab !== "food" || selectedFood) {
+      return;
+    }
+    let cancelled = false;
+    setFrequentLoading(true);
+    setFrequentError(null);
+    listFrequentFoods({ source: sourceFilter })
+      .then((rows) => {
+        if (!cancelled) {
+          setFrequentFoods(rows);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setFrequentFoods([]);
+          setFrequentError(errorMessage(err));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setFrequentLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, tab, sourceFilter, selectedFood]);
 
   const ingredientsByRecipe = useMemo(() => {
     const map = new Map<number, RecipeIngredientRow[]>();
@@ -595,53 +677,70 @@ export function AddEntryDialog({
                 </Field>
               </div>
 
-              {searchError ? (
-                <Alert tone="danger">Храните не можаха да се заредят: {searchError}</Alert>
-              ) : null}
-              {searching ? <p className="text-sm text-ink/55">Търсене…</p> : null}
-              {!searching && !searchError && results.length === 0 ? (
-                <EmptyState
-                  title="Няма намерени храни"
-                  description="Опитай с друго име, марка или баркод. Ако храната липсва в базата, създай я в раздел „Храни“."
-                />
-              ) : null}
-              {results.length > 0 ? (
-                <ul className="space-y-2">
-                  {results.map((food) => (
-                    <li key={food.id}>
-                      <button
-                        type="button"
-                        onClick={() => selectFood(food)}
-                        className="w-full rounded-2xl border border-ink/10 bg-white/60 p-3 text-left transition hover:border-forest/30 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="break-words font-semibold">{food.name}</p>
-                            <p className="mt-0.5 text-xs text-ink/50">
-                              {food.brand ?? "—"} · {SOURCE_LABELS[food.source]}
-                            </p>
-                          </div>
-                          <div className="text-left text-xs sm:text-right">
-                            <p className="font-bold text-ink">
-                              {formatNutrient(food.kcal_100g, 0)} kcal / 100 г
-                            </p>
-                            <p className="mt-0.5 text-ink/55">
-                              Б {formatAmount(food.protein_100g, 1, "г")} · В{" "}
-                              {formatAmount(food.carbs_100g, 1, "г")} · М{" "}
-                              {formatAmount(food.fat_100g, 1, "г")}
-                            </p>
-                          </div>
-                        </div>
-                        {isIncompleteFood(food) ? (
-                          <span className="mt-2 inline-flex">
-                            <Badge tone="sun">непълен запис</Badge>
-                          </span>
-                        ) : null}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              {searchTerm.trim() === "" ? (
+                <>
+                  {frequentError ? (
+                    <Alert tone="danger">
+                      Често използваните храни не можаха да се заредят: {frequentError}
+                    </Alert>
+                  ) : null}
+                  {frequentLoading ? (
+                    <p className="text-sm text-ink/55">Зареждане на често използваните храни…</p>
+                  ) : null}
+                  {!frequentLoading && !frequentError && frequentFoods.length === 0 ? (
+                    <EmptyState
+                      title="Още няма използвани храни"
+                      description="Щом запишеш храна в дневника, тя ще се появи тук за по-бърз избор. Или започни да пишеш в полето за търсене."
+                    />
+                  ) : null}
+                  {frequentFoods.length > 0 ? (
+                    <section aria-label="Често използвани храни" className="space-y-2">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="font-display text-lg font-semibold">Често използвани</h3>
+                        <p className="text-xs text-ink/50">Избери бързо или потърси в каталога.</p>
+                      </div>
+                      <ul className="grid gap-2 sm:grid-cols-2">
+                        {frequentFoods.map((food) => (
+                          <li key={food.id}>
+                            <FoodOptionButton
+                              food={food}
+                              onSelect={() => selectFood(food)}
+                              note={
+                                <Badge tone="forest">
+                                  Използвана {food.usage_count}{" "}
+                                  {food.usage_count === 1 ? "път" : "пъти"}
+                                </Badge>
+                              }
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {searchError ? (
+                    <Alert tone="danger">Храните не можаха да се заредят: {searchError}</Alert>
+                  ) : null}
+                  {searching ? <p className="text-sm text-ink/55">Търсене…</p> : null}
+                  {!searching && !searchError && results.length === 0 ? (
+                    <EmptyState
+                      title="Няма намерени храни"
+                      description="Опитай с друго име, марка или баркод. Ако храната липсва в базата, създай я в раздел „Храни“."
+                    />
+                  ) : null}
+                  {results.length > 0 ? (
+                    <ul className="space-y-2">
+                      {results.map((food) => (
+                        <li key={food.id}>
+                          <FoodOptionButton food={food} onSelect={() => selectFood(food)} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
+              )}
             </>
           )}
         </div>

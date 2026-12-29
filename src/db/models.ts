@@ -146,6 +146,16 @@ export type DiaryEntryRow = {
   updated_at: string;
 };
 
+export const SUPPLEMENT_KEYS = ["creatine", "magnesium", "vitamin_d3", "omega_3"] as const;
+export type SupplementKey = (typeof SUPPLEMENT_KEYS)[number];
+
+export type SupplementLogRow = {
+  date: string;
+  supplement_key: SupplementKey;
+  created_at: string;
+  updated_at: string;
+};
+
 export type WeightRow = {
   date: string;
   weight_kg: number;
@@ -217,3 +227,10 @@ export const SOURCE_LABELS = {
   off: "Open Food Facts",
   user: "Собствена храна",
 } as const;
+
+export const SUPPLEMENT_LABELS: Record<SupplementKey, string> = {
+  creatine: "Креатин",
+  magnesium: "Магнезий",
+  vitamin_d3: "Витамин D3",
+  omega_3: "Омега 3",
+};

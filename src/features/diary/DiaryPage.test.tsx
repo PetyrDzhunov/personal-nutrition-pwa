@@ -20,6 +20,11 @@ vi.mock("../../db/client", () => ({
 }));
 
 const TIMESTAMP = "2026-12-29T08:00:00.000Z";
+const FREQUENT_FOOD_ROW = {
+  id: 7,
+  usage_count: 3,
+  last_used_at: TIMESTAMP,
+};
 
 const FOOD_ROW = {
   id: 7,
@@ -58,20 +63,63 @@ function renderDiary() {
 }
 
 describe("DiaryPage", () => {
+  let frequentRows: Array<typeof FOOD_ROW & typeof FREQUENT_FOOD_ROW>;
+  let supplementRows: Array<{
+    date: string;
+    supplement_key: string;
+    created_at: string;
+    updated_at: string;
+  }>;
+
   afterEach(() => {
     cleanup();
   });
 
   beforeEach(() => {
+    frequentRows = [{ ...FOOD_ROW, ...FREQUENT_FOOD_ROW }];
+    supplementRows = [];
     dbQueryMock.mockReset();
     dbExecuteMock.mockReset();
-    dbExecuteMock.mockResolvedValue({ changes: 1, lastInsertRowid: 2 });
+    dbExecuteMock.mockImplementation(async (sql: string, params: unknown[] = []) => {
+      if (
+        sql.includes("INSERT INTO supplement_logs") &&
+        typeof params[0] === "string" &&
+        typeof params[1] === "string"
+      ) {
+        const date = params[0];
+        const supplementKey = params[1];
+        if (
+          !supplementRows.some((row) => row.date === date && row.supplement_key === supplementKey)
+        ) {
+          supplementRows = [
+            ...supplementRows,
+            {
+              date,
+              supplement_key: supplementKey,
+              created_at: TIMESTAMP,
+              updated_at: TIMESTAMP,
+            },
+          ];
+        }
+      } else if (sql.includes("DELETE FROM supplement_logs")) {
+        supplementRows = supplementRows.filter(
+          (row) => !(row.date === params[0] && row.supplement_key === params[1]),
+        );
+      }
+      return { changes: 1, lastInsertRowid: 2 };
+    });
     dbQueryMock.mockImplementation(async (sql: string) => {
       if (sql.includes("FROM meal_slots")) {
         return [
           { id: 1, key: "breakfast", name: "Закуска", sort_order: 10, created_at: TIMESTAMP },
           { id: 2, key: "lunch", name: "Обяд", sort_order: 20, created_at: TIMESTAMP },
         ];
+      }
+      if (sql.includes("JOIN foods")) {
+        return frequentRows;
+      }
+      if (sql.includes("FROM supplement_logs")) {
+        return supplementRows;
       }
       if (sql.includes("FROM diary_entries")) {
         return [
@@ -163,6 +211,10 @@ describe("DiaryPage", () => {
     fireEvent.click(within(meal).getByRole("button", { name: "Добави храна" }));
     const dialog = await screen.findByRole("dialog", { name: "Добавяне към дневника" });
 
+    expect(
+      await within(dialog).findByRole("region", { name: "Често използвани храни" }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("Използвана 3 пъти")).toBeInTheDocument();
     fireEvent.click(await within(dialog).findByRole("button", { name: /Мляко/ }));
     expect(await within(dialog).findByText("Запис за 100 г")).toBeInTheDocument();
 
@@ -193,6 +245,53 @@ describe("DiaryPage", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+  });
+
+  it("без история показва подсказка и търси в каталога", async () => {
+    frequentRows = [];
+    renderDiary();
+    const meal = await screen.findByRole("region", { name: "Хранене: Закуска" });
+
+    fireEvent.click(within(meal).getByRole("button", { name: "Добави храна" }));
+    const dialog = await screen.findByRole("dialog", { name: "Добавяне към дневника" });
+
+    expect(await within(dialog).findByText("Още няма използвани храни")).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("Търсене на храна"), {
+      target: { value: "Мляко" },
+    });
+    fireEvent.click(await within(dialog).findByRole("button", { name: /Мляко/ }));
+    expect(await within(dialog).findByText("Запис за 100 г")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("region", { name: "Често използвани храни" })).toBeNull();
+  });
+
+  it("отбелязва и премахва дневна добавка за избраната дата", async () => {
+    renderDiary();
+
+    expect(await screen.findByRole("heading", { name: "Приети за деня" })).toBeInTheDocument();
+    const creatine = await screen.findByRole("checkbox", { name: "Креатин" });
+    expect(screen.getByRole("checkbox", { name: "Магнезий" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Витамин D3" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Омега 3" })).toBeInTheDocument();
+    await waitFor(() => expect(creatine).not.toBeDisabled());
+    expect(creatine).not.toBeChecked();
+
+    fireEvent.click(creatine);
+    await waitFor(() => expect(creatine).toBeChecked());
+    expect(await screen.findByText("1 от 4")).toBeInTheDocument();
+    const insertCall = dbExecuteMock.mock.calls.find(([sql]) =>
+      String(sql).includes("INSERT INTO supplement_logs"),
+    );
+    expect(insertCall?.[0]).toContain("ON CONFLICT (date, supplement_key)");
+    expect(insertCall?.[1]).toEqual([todayIso(), "creatine"]);
+
+    await waitFor(() => expect(creatine).not.toBeDisabled());
+    fireEvent.click(creatine);
+    await waitFor(() => expect(creatine).not.toBeChecked());
+    expect(await screen.findByText("0 от 4")).toBeInTheDocument();
+    const deleteCall = dbExecuteMock.mock.calls.find(([sql]) =>
+      String(sql).includes("DELETE FROM supplement_logs"),
+    );
+    expect(deleteCall?.[1]).toEqual([todayIso(), "creatine"]);
   });
 
   it("записва Quick Add с 0 за празните основни макроси и null за останалите", async () => {
